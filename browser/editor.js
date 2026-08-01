@@ -14,14 +14,32 @@
         { name: 'Panel', icon: 'P', category: 'Contenedores', canBeParent: true, defaultProps: { width: 200, height: 150 } },
         { name: 'Card', icon: 'C', category: 'Contenedores', canBeParent: true, defaultProps: { title: 'Titulo', content: 'Contenido', width: 250, height: 180 } },
         { name: 'Button', icon: 'B', category: 'Interaccion', defaultProps: { text: 'Boton', variant: 'default', size: 'md', width: 120, height: 38 } },
-        { name: 'Label', icon: 'A', category: 'Texto', defaultProps: { text: 'Texto', size: 'base', width: 100, height: 24 } },
+        { name: 'Label', icon: 'A', category: 'Texto', defaultProps: { text: 'Texto', fontSize: 14, width: 100, height: 24 } },
         { name: 'Input', icon: 'I', category: 'Interaccion', defaultProps: { placeholder: 'Escribe...', width: 200, height: 38 } },
         { name: 'Checkbox', icon: 'V', category: 'Interaccion', defaultProps: { label: 'Opcion', width: 120, height: 28 } },
         { name: 'Switch', icon: 'S', category: 'Interaccion', defaultProps: { label: 'Switch', width: 120, height: 28 } },
         { name: 'Slider', icon: '~', category: 'Interaccion', defaultProps: { value: 50, min: 0, max: 100, width: 200, height: 40 } },
-        { name: 'Dropdown', icon: 'D', category: 'Interaccion', defaultProps: { label: 'Selecciona', width: 180, height: 38 } },
+        { name: 'Dropdown', icon: 'D', category: 'Interaccion', canBeParent: false, defaultProps: { label: 'Selecciona', placeholder: 'Elige...', width: 180, height: 38 } },
         { name: 'Progress', icon: '%', category: 'Indicadores', defaultProps: { value: 50, width: 200, height: 20 } },
-        { name: 'Separator', icon: '-', category: 'Decoracion', defaultProps: { width: 200, height: 2 } }
+        { name: 'Separator', icon: '-', category: 'Decoracion', defaultProps: { width: 200, height: 2 } },
+        { name: 'Tabs', icon: 'T', category: 'Contenedores', canBeParent: true, defaultProps: { width: 300, height: 200 } },
+        { name: 'Table', icon: '#', category: 'Datos', canBeParent: false, defaultProps: { width: 400, height: 200 } },
+        { name: 'ScrollView', icon: '^', category: 'Contenedores', canBeParent: true, defaultProps: { width: 200, height: 150 } },
+        { name: 'Tooltip', icon: '?', category: 'Interaccion', defaultProps: { text: 'Tooltip', width: 100, height: 30 } },
+        { name: 'Notification', icon: '!', category: 'Interaccion', defaultProps: { title: 'Notificacion', message: 'Mensaje', width: 300, height: 80 } },
+        { name: 'Modal', icon: 'M', category: 'Contenedores', canBeParent: false, defaultProps: { title: 'Modal', content: 'Contenido', width: 400, height: 250 } }
+    ];
+    
+    // Paleta de colores
+    var COLOR_PALETTE = [
+        '#FFFFFF', '#F8F9FA', '#E9ECEF', '#DEE2E6', '#CED4DA', '#ADB5BD', '#6C757D', '#495057', '#343A40', '#212529',
+        '#FF0000', '#FF4444', '#FF6666', '#FF8888', '#CC0000', '#CC3333', '#AA0000', '#880000', '#660000', '#330000',
+        '#FF8800', '#FFAA00', '#FFCC00', '#FFDD00', '#EEAA00', '#CC8800', '#996600', '#664400', '#332200', '#000000',
+        '#00FF00', '#00CC00', '#00AA00', '#008800', '#006600', '#44FF44', '#66FF66', '#88FF88', '#AAFFAA', '#00FF88',
+        '#00FFFF', '#00DDDD', '#00BBBB', '#009999', '#007777', '#44FFFF', '#66FFFF', '#88FFFF', '#AAFFFF', '#0088FF',
+        '#0000FF', '#4444FF', '#6666FF', '#8888FF', '#AAAAFF', '#0000CC', '#0000AA', '#000088', '#000066', '#000044',
+        '#FF00FF', '#FF44FF', '#FF66FF', '#FF88FF', '#CC00CC', '#AA00AA', '#880088', '#660066', '#440044', '#220022',
+        '#FF00AA', '#FF0088', '#DD00AA', '#BB00CC', '#9900DD', '#8800AA', '#7700BB', '#6600CC', '#5500DD', '#4400EE'
     ];
 
     // ============================================================
@@ -424,10 +442,11 @@
                 el.classList.toggle('selected', el.dataset.id === id);
             });
             UI.refreshComponentsList();
-            UI._renderPropertiesPanel(id);
+            // NO abrir automaticamente el panel de propiedades
+            // Se abre solo con click derecho > Editar propiedades
         },
 
-        _renderPropertiesPanel: function (id) {
+        openPropertiesPanel: function (id) {
             var comp = getComponent(id);
             if (!comp) { propsPanel.classList.add('hidden'); return; }
             propsPanel.classList.remove('hidden');
@@ -477,152 +496,656 @@
             categoryTitle.textContent = 'Propiedades';
             section.appendChild(categoryTitle);
             
-            var propsToShow = [];
             var animationOptions = ['none', 'fadeIn', 'slideInUp', 'slideInDown', 'scaleIn', 'zoomIn', 'bounceIn'];
+            var buttonVariants = ['default', 'secondary', 'ghost', 'danger', 'success', 'warning', 'outline'];
             
-            if (comp.class === 'Button') propsToShow = [
-                { key: 'text', label: 'Texto' },
-                { key: 'variant', label: 'Variante', options: ['default', 'secondary', 'ghost', 'danger', 'success', 'warning', 'outline'] },
-                { key: 'size', label: 'Tamano', options: ['sm', 'md', 'lg'] },
-                { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }
-            ];
-            else if (comp.class === 'Label') propsToShow = [
-                { key: 'text', label: 'Texto' },
-                { key: 'size', label: 'Tamano', options: ['xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'] },
-                { key: 'color', label: 'Color', options: ['text', 'primary', 'secondary', 'success', 'warning', 'danger', 'info'] },
-                { key: 'weight', label: 'Peso', options: ['thin', 'light', 'normal', 'medium', 'semibold', 'bold', 'black'] }
-            ];
-            else if (comp.class === 'Input') propsToShow = [
-                { key: 'placeholder', label: 'Placeholder' },
-                { key: 'value', label: 'Valor' },
-                { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }
-            ];
-            else if (comp.class === 'Window') propsToShow = [
-                { key: 'title', label: 'Titulo' },
-                { key: 'resizable', label: 'Redimensionable', type: 'boolean' },
-                { key: 'draggable', label: 'Arrastrable', type: 'boolean' },
-                { key: 'closable', label: 'Cerrable', type: 'boolean' },
-                { key: 'minimizable', label: 'Minimizable', type: 'boolean' },
-                { key: 'maximizable', label: 'Maximizable', type: 'boolean' },
-                { key: 'animation', label: 'Animacion', options: animationOptions },
-                { key: 'alpha', label: 'Alpha (%)', type: 'range', min: 0, max: 100, step: 5 }
-            ];
-            else if (comp.class === 'Card') propsToShow = [
-                { key: 'title', label: 'Titulo' },
-                { key: 'content', label: 'Contenido', type: 'textarea' }
-            ];
-            else if (comp.class === 'Checkbox') propsToShow = [
-                { key: 'label', label: 'Texto' },
-                { key: 'checked', label: 'Activado', type: 'boolean' }
-            ];
-            else if (comp.class === 'Switch') propsToShow = [
-                { key: 'label', label: 'Texto' },
-                { key: 'checked', label: 'Activado', type: 'boolean' }
-            ];
-            else if (comp.class === 'Slider') propsToShow = [
-                { key: 'value', label: 'Valor' },
-                { key: 'min', label: 'Minimo' },
-                { key: 'max', label: 'Maximo' }
-            ];
-            else if (comp.class === 'Progress') propsToShow = [
-                { key: 'value', label: 'Valor' },
-                { key: 'max', label: 'Maximo' },
-                { key: 'variant', label: 'Color', options: ['primary', 'secondary', 'success', 'warning', 'danger'] }
-            ];
-            else if (comp.class === 'Dropdown') propsToShow = [
-                { key: 'label', label: 'Etiqueta' },
-                { key: 'placeholder', label: 'Placeholder' }
-            ];
-            else if (comp.class === 'Panel') propsToShow = [
-                { key: 'alpha', label: 'Alpha (%)', type: 'range', min: 0, max: 100, step: 5 },
-                { key: 'animation', label: 'Animacion', options: animationOptions }
-            ];
-            else if (comp.class === 'Separator') propsToShow = [
-                { key: 'variant', label: 'Estilo', options: ['default', 'dashed', 'dotted'] }
-            ];
+            // ===== COMPONENTES BASICOS =====
+            if (comp.class === 'Button') {
+                UI._addTextField(section, comp, 'text', 'Texto');
+                UI._addSelectField(section, comp, 'variant', 'Variante', buttonVariants);
+                UI._addSelectField(section, comp, 'size', 'Tamano', ['sm', 'md', 'lg']);
+                UI._addColorField(section, comp, 'bgColor', 'Color Fondo');
+                UI._addColorField(section, comp, 'textColor', 'Color Texto');
+                UI._addFontSizeField(section, comp, 'fontSize', 'Tamano Fuente');
+                UI._addBooleanField(section, comp, 'disabled', 'Deshabilitado');
+            }
+            else if (comp.class === 'Label') {
+                UI._addTextField(section, comp, 'text', 'Texto');
+                UI._addFontSizeField(section, comp, 'fontSize', 'Tamano Fuente');
+                UI._addSelectField(section, comp, 'weight', 'Grosor', ['thin', 'light', 'normal', 'medium', 'semibold', 'bold', 'black']);
+                UI._addColorField(section, comp, 'color', 'Color');
+                UI._addSelectField(section, comp, 'align', 'Alineacion', ['left', 'center', 'right']);
+            }
+            else if (comp.class === 'Input') {
+                UI._addTextField(section, comp, 'placeholder', 'Placeholder');
+                UI._addTextField(section, comp, 'value', 'Valor');
+                UI._addColorField(section, comp, 'borderColor', 'Color Borde');
+                UI._addFontSizeField(section, comp, 'fontSize', 'Tamano Fuente');
+                UI._addBooleanField(section, comp, 'disabled', 'Deshabilitado');
+            }
+            else if (comp.class === 'Checkbox') {
+                UI._addTextField(section, comp, 'label', 'Texto');
+                UI._addColorField(section, comp, 'color', 'Color');
+                UI._addFontSizeField(section, comp, 'fontSize', 'Tamano Fuente');
+                UI._addBooleanField(section, comp, 'checked', 'Activado');
+            }
+            else if (comp.class === 'Switch') {
+                UI._addTextField(section, comp, 'label', 'Texto');
+                UI._addColorField(section, comp, 'color', 'Color');
+                UI._addFontSizeField(section, comp, 'fontSize', 'Tamano Fuente');
+                UI._addBooleanField(section, comp, 'checked', 'Activado');
+            }
+            else if (comp.class === 'Slider') {
+                UI._addRangeField(section, comp, 'value', 'Valor', 0, 100, 1);
+                UI._addNumberField(section, comp, 'min', 'Minimo');
+                UI._addNumberField(section, comp, 'max', 'Maximo');
+                UI._addColorField(section, comp, 'color', 'Color');
+            }
+            // ===== CONTENEDORES =====
+            else if (comp.class === 'Window') {
+                UI._addTextField(section, comp, 'title', 'Titulo');
+                UI._addColorField(section, comp, 'bgColor', 'Color Fondo');
+                UI._addColorField(section, comp, 'titleColor', 'Color Titulo');
+                UI._addRangeField(section, comp, 'alpha', 'Alpha (%)', 0, 100, 5);
+                UI._addSelectField(section, comp, 'animation', 'Animacion', animationOptions);
+                UI._addBooleanField(section, comp, 'draggable', 'Arrastrable');
+                UI._addBooleanField(section, comp, 'resizable', 'Redimensionable');
+                UI._addBooleanField(section, comp, 'closable', 'Cerrable');
+                UI._addBooleanField(section, comp, 'minimizable', 'Minimizable');
+                UI._addBooleanField(section, comp, 'maximizable', 'Maximizable');
+            }
+            else if (comp.class === 'Panel') {
+                UI._addColorField(section, comp, 'bgColor', 'Color Fondo');
+                UI._addRangeField(section, comp, 'alpha', 'Alpha (%)', 0, 100, 5);
+                UI._addSelectField(section, comp, 'animation', 'Animacion', animationOptions);
+                UI._addNumberField(section, comp, 'padding', 'Padding (px)');
+            }
+            else if (comp.class === 'Card') {
+                UI._addTextField(section, comp, 'title', 'Titulo');
+                UI._addTextField(section, comp, 'subtitle', 'Subtitulo');
+                UI._addTextareaField(section, comp, 'content', 'Contenido');
+                UI._addColorField(section, comp, 'bgColor', 'Color Fondo');
+                UI._addRangeField(section, comp, 'alpha', 'Alpha (%)', 0, 100, 5);
+            }
+            else if (comp.class === 'Tabs') {
+                UI._addTabsEditor(section, comp);
+            }
+            else if (comp.class === 'ScrollView') {
+                UI._addColorField(section, comp, 'bgColor', 'Color Fondo');
+                UI._addRangeField(section, comp, 'alpha', 'Alpha (%)', 0, 100, 5);
+            }
+            // ===== DATOS =====
+            else if (comp.class === 'Table') {
+                UI._addTableEditor(section, comp);
+            }
+            // ===== INDICADORES =====
+            else if (comp.class === 'Progress') {
+                UI._addRangeField(section, comp, 'value', 'Valor', 0, 100, 1);
+                UI._addNumberField(section, comp, 'max', 'Maximo');
+                UI._addColorField(section, comp, 'color', 'Color');
+                UI._addBooleanField(section, comp, 'showValue', 'Mostrar Valor');
+            }
+            else if (comp.class === 'Separator') {
+                UI._addSelectField(section, comp, 'variant', 'Estilo', ['default', 'dashed', 'dotted']);
+                UI._addColorField(section, comp, 'color', 'Color');
+                UI._addNumberField(section, comp, 'height', 'Grosor (px)');
+            }
+            // ===== INTERACCION =====
+            else if (comp.class === 'Dropdown') {
+                UI._addTextField(section, comp, 'label', 'Etiqueta');
+                UI._addTextField(section, comp, 'placeholder', 'Placeholder');
+                UI._addDropdownItemsEditor(section, comp);
+            }
+            else if (comp.class === 'Tooltip') {
+                UI._addTextField(section, comp, 'text', 'Texto');
+                UI._addSelectField(section, comp, 'position', 'Posicion', ['top', 'bottom', 'left', 'right']);
+            }
+            else if (comp.class === 'Notification') {
+                UI._addTextField(section, comp, 'title', 'Titulo');
+                UI._addTextField(section, comp, 'message', 'Mensaje');
+                UI._addSelectField(section, comp, 'variant', 'Tipo', ['info', 'success', 'warning', 'danger']);
+            }
+            else if (comp.class === 'Modal') {
+                UI._addTextField(section, comp, 'title', 'Titulo');
+                UI._addTextareaField(section, comp, 'content', 'Contenido');
+                UI._addBooleanField(section, comp, 'closable', 'Cerrable');
+            }
             
-            var self = this;
-            propsToShow.forEach(function (p) {
-                var val = comp.props[p.key];
-                var fieldEl = document.createElement('div');
-                fieldEl.className = 'ne-props-field';
-                
-                var labelEl = document.createElement('label');
-                labelEl.textContent = p.label;
-                fieldEl.appendChild(labelEl);
-                
-                var input;
-                
-                if (p.type === 'boolean') {
-                    input = document.createElement('input');
-                    input.type = 'checkbox';
-                    input.checked = !!val;
-                } else if (p.type === 'range') {
-                    var rangeWrapper = document.createElement('div');
-                    rangeWrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
-                    
-                    input = document.createElement('input');
-                    input.type = 'range';
-                    input.min = p.min || 0;
-                    input.max = p.max || 100;
-                    input.step = p.step || 1;
-                    input.value = val !== undefined ? val : 50;
-                    
-                    var valueDisplay = document.createElement('span');
-                    valueDisplay.style.cssText = 'font-size: 11px; color: #6a6a8a; min-width: 32px;';
-                    valueDisplay.textContent = input.value + '%';
-                    
-                    input.addEventListener('input', function() {
-                        valueDisplay.textContent = input.value + '%';
-                    });
-                    
-                    rangeWrapper.appendChild(input);
-                    rangeWrapper.appendChild(valueDisplay);
-                    fieldEl.appendChild(rangeWrapper);
-                } else if (p.options) {
-                    input = document.createElement('select');
-                    p.options.forEach(function(opt) {
-                        var optEl = document.createElement('option');
-                        optEl.value = opt;
-                        optEl.textContent = opt;
-                        if (val === opt) optEl.selected = true;
-                        input.appendChild(optEl);
-                    });
-                } else if (p.type === 'textarea') {
-                    input = document.createElement('textarea');
-                    input.value = val || '';
-                    input.rows = 3;
-                } else {
-                    input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = val !== undefined ? val : '';
+            propsBody.appendChild(section);
+        },
+
+        // ===== HELPERS PARA CREAR CAMPOS =====
+        _addTextField: function(section, comp, key, label) {
+            var val = comp.props[key] || '';
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.value = val;
+            input.dataset.key = key;
+            fieldEl.appendChild(input);
+            
+            input.addEventListener('input', function() {
+                comp.props[key] = input.value;
+                updateNovaUIProperty(comp.id, key, input.value);
+            });
+            input.addEventListener('change', function() { saveHistory(); });
+        },
+
+        _addNumberField: function(section, comp, key, label) {
+            var val = comp.props[key];
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var input = document.createElement('input');
+            input.type = 'number';
+            input.value = val !== undefined ? val : '';
+            input.dataset.key = key;
+            fieldEl.appendChild(input);
+            
+            input.addEventListener('input', function() {
+                var v = parseFloat(input.value);
+                comp.props[key] = isNaN(v) ? 0 : v;
+                updateNovaUIProperty(comp.id, key, comp.props[key]);
+            });
+            input.addEventListener('change', function() { saveHistory(); });
+        },
+
+        _addRangeField: function(section, comp, key, label, min, max, step) {
+            var val = comp.props[key];
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var rangeWrapper = document.createElement('div');
+            rangeWrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+            
+            var input = document.createElement('input');
+            input.type = 'range';
+            input.min = min;
+            input.max = max;
+            input.step = step || 1;
+            input.value = val !== undefined ? val : (min + max) / 2;
+            input.dataset.key = key;
+            
+            var valueDisplay = document.createElement('span');
+            valueDisplay.style.cssText = 'font-size: 11px; color: #6a6a8a; min-width: 36px;';
+            valueDisplay.textContent = input.value + '%';
+            
+            input.addEventListener('input', function() {
+                valueDisplay.textContent = input.value + '%';
+                var v = parseFloat(input.value);
+                comp.props[key] = v;
+                updateNovaUIProperty(comp.id, key, v);
+            });
+            input.addEventListener('change', function() { saveHistory(); });
+            
+            rangeWrapper.appendChild(input);
+            rangeWrapper.appendChild(valueDisplay);
+            fieldEl.appendChild(rangeWrapper);
+        },
+
+        _addFontSizeField: function(section, comp, key, label) {
+            var val = comp.props[key] || 14;
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var wrapper = document.createElement('div');
+            wrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+            
+            var input = document.createElement('input');
+            input.type = 'number';
+            input.min = 8;
+            input.max = 72;
+            input.value = val;
+            input.dataset.key = key;
+            input.style.cssText = 'width: 60px;';
+            
+            var pxLabel = document.createElement('span');
+            pxLabel.textContent = 'px';
+            pxLabel.style.cssText = 'font-size: 11px; color: #6a6a8a;';
+            
+            input.addEventListener('input', function() {
+                var v = parseFloat(input.value) || 14;
+                comp.props[key] = v;
+                updateNovaUIProperty(comp.id, key, v + 'px');
+            });
+            input.addEventListener('change', function() { saveHistory(); });
+            
+            wrapper.appendChild(input);
+            wrapper.appendChild(pxLabel);
+            fieldEl.appendChild(wrapper);
+        },
+
+        _addSelectField: function(section, comp, key, label, options) {
+            var val = comp.props[key];
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var input = document.createElement('select');
+            input.dataset.key = key;
+            
+            options.forEach(function(opt) {
+                var optEl = document.createElement('option');
+                optEl.value = opt;
+                optEl.textContent = opt;
+                if (val === opt) optEl.selected = true;
+                input.appendChild(optEl);
+            });
+            
+            fieldEl.appendChild(input);
+            
+            input.addEventListener('change', function() {
+                comp.props[key] = input.value;
+                updateNovaUIProperty(comp.id, key, input.value);
+                saveHistory();
+            });
+        },
+
+        _addBooleanField: function(section, comp, key, label) {
+            var val = comp.props[key];
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            fieldEl.style.cssText = 'flex-direction: row; align-items: center; justify-content: space-between;';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            labelEl.style.cssText = 'margin: 0;';
+            fieldEl.appendChild(labelEl);
+            
+            var input = document.createElement('input');
+            input.type = 'checkbox';
+            input.checked = !!val;
+            input.dataset.key = key;
+            input.style.cssText = 'width: 18px; height: 18px;';
+            
+            fieldEl.appendChild(input);
+            
+            input.addEventListener('change', function() {
+                comp.props[key] = input.checked;
+                updateNovaUIProperty(comp.id, key, input.checked);
+                saveHistory();
+            });
+        },
+
+        _addTextareaField: function(section, comp, key, label) {
+            var val = comp.props[key] || '';
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var input = document.createElement('textarea');
+            input.value = val;
+            input.rows = 3;
+            input.dataset.key = key;
+            fieldEl.appendChild(input);
+            
+            input.addEventListener('input', function() {
+                comp.props[key] = input.value;
+                updateNovaUIProperty(comp.id, key, input.value);
+            });
+            input.addEventListener('change', function() { saveHistory(); });
+        },
+
+        _addColorField: function(section, comp, key, label) {
+            var val = comp.props[key] || '#6366f1';
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = label;
+            fieldEl.appendChild(labelEl);
+            
+            var wrapper = document.createElement('div');
+            wrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+            
+            var colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.value = val.startsWith('#') ? val : '#6366f1';
+            colorInput.dataset.key = key;
+            colorInput.style.cssText = 'width: 40px; height: 28px; padding: 0; border: 1px solid #2a2a4a; border-radius: 4px; cursor: pointer;';
+            
+            var hexInput = document.createElement('input');
+            hexInput.type = 'text';
+            hexInput.value = val;
+            hexInput.style.cssText = 'flex: 1; font-family: monospace; font-size: 11px;';
+            
+            // Sincronizar color picker con texto
+            colorInput.addEventListener('input', function() {
+                hexInput.value = colorInput.value;
+                comp.props[key] = colorInput.value;
+                updateNovaUIProperty(comp.id, key, colorInput.value);
+            });
+            hexInput.addEventListener('input', function() {
+                if (/^#[0-9A-Fa-f]{6}$/.test(hexInput.value)) {
+                    colorInput.value = hexInput.value;
+                    comp.props[key] = hexInput.value;
+                    updateNovaUIProperty(comp.id, key, hexInput.value);
                 }
-                
-                input.dataset.key = p.key;
-                
-                if (p.type !== 'range') {
-                    fieldEl.appendChild(input);
-                }
-                
-                if (input) {
-                    var eventName = (input.type === 'checkbox' || input.tagName === 'SELECT') ? 'change' : 'input';
-                    input.addEventListener(eventName, (function(key, inputEl) {
-                        return function() {
-                            var v = inputEl.type === 'checkbox' ? inputEl.checked : inputEl.value;
-                            if (inputEl.type === 'number' || inputEl.type === 'range') v = Number(v);
-                            comp.props[key] = v;
-                            updateNovaUIProperty(comp.id, key, v);
-                        };
-                    })(p.key, input));
+            });
+            hexInput.addEventListener('change', function() { saveHistory(); });
+            
+            wrapper.appendChild(colorInput);
+            wrapper.appendChild(hexInput);
+            fieldEl.appendChild(wrapper);
+        },
+
+        _addDropdownItemsEditor: function(section, comp) {
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = 'Items de Lista';
+            fieldEl.appendChild(labelEl);
+            
+            var container = document.createElement('div');
+            container.style.cssText = 'margin-top: 4px;';
+            
+            var items = comp.props.items || [
+                { value: 'opt1', label: 'Opcion 1' },
+                { value: 'opt2', label: 'Opcion 2' },
+                { value: 'opt3', label: 'Opcion 3' }
+            ];
+            comp.props.items = items;
+            
+            function renderItems() {
+                container.innerHTML = '';
+                items.forEach(function(item, index) {
+                    var row = document.createElement('div');
+                    row.className = 'ne-item-row';
+                    row.style.cssText = 'display: flex; gap: 4px; margin-bottom: 4px;';
                     
-                    input.addEventListener('change', function() {
+                    var labelInput = document.createElement('input');
+                    labelInput.type = 'text';
+                    labelInput.value = item.label;
+                    labelInput.placeholder = 'Label';
+                    labelInput.className = 'ne-item-label';
+                    labelInput.style.cssText = 'background: #0d0d1a; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px; flex: 2;';
+                    
+                    var valueInput = document.createElement('input');
+                    valueInput.type = 'text';
+                    valueInput.value = item.value;
+                    valueInput.placeholder = 'Value';
+                    valueInput.style.cssText = 'background: #0d0d1a; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px; flex: 1; font-family: monospace;';
+                    
+                    var delBtn = document.createElement('button');
+                    delBtn.textContent = 'X';
+                    delBtn.style.cssText = 'background: transparent; border: 1px solid #ef4444; color: #ef4444; border-radius: 4px; cursor: pointer; width: 24px; height: 24px; flex-shrink: 0;';
+                    delBtn.addEventListener('click', function() {
+                        items.splice(index, 1);
+                        renderItems();
+                        updateNovaUIProperty(comp.id, 'items', items);
                         saveHistory();
                     });
-                }
+                    
+                    labelInput.addEventListener('input', function() {
+                        item.label = labelInput.value;
+                        item.value = valueInput.value || labelInput.value.toLowerCase().replace(/\s+/g, '_');
+                        updateNovaUIProperty(comp.id, 'items', items);
+                    });
+                    valueInput.addEventListener('input', function() {
+                        item.value = valueInput.value;
+                        updateNovaUIProperty(comp.id, 'items', items);
+                    });
+                    
+                    row.appendChild(labelInput);
+                    row.appendChild(valueInput);
+                    row.appendChild(delBtn);
+                    container.appendChild(row);
+                });
                 
-                section.appendChild(fieldEl);
+                var addBtn = document.createElement('button');
+                addBtn.textContent = '+ Agregar Item';
+                addBtn.style.cssText = 'width: 100%; background: rgba(99,102,241,0.1); border: 1px dashed #6366f1; color: #6366f1; border-radius: 4px; padding: 6px; font-size: 11px; cursor: pointer;';
+                addBtn.addEventListener('click', function() {
+                    items.push({ value: 'new_opt', label: 'Nueva Opcion' });
+                    renderItems();
+                    updateNovaUIProperty(comp.id, 'items', items);
+                    saveHistory();
+                });
+                container.appendChild(addBtn);
+            }
+            
+            renderItems();
+            fieldEl.appendChild(container);
+        },
+
+        _addTableEditor: function(section, comp) {
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = 'Columnas y Filas';
+            fieldEl.appendChild(labelEl);
+            
+            var container = document.createElement('div');
+            container.style.cssText = 'margin-top: 4px;';
+            
+            var columns = comp.props.columns || ['Columna 1', 'Columna 2', 'Columna 3'];
+            var rows = comp.props.rows || 5;
+            comp.props.columns = columns;
+            comp.props.rows = rows;
+            
+            // Columnas
+            var colsLabel = document.createElement('div');
+            colsLabel.textContent = 'Columnas:';
+            colsLabel.style.cssText = 'font-size: 11px; color: #6a6a8a; margin-bottom: 4px;';
+            container.appendChild(colsLabel);
+            
+            var colsContainer = document.createElement('div');
+            colsContainer.style.cssText = 'margin-bottom: 8px;';
+            
+            columns.forEach(function(col, index) {
+                var row = document.createElement('div');
+                row.className = 'ne-item-row';
+                row.style.cssText = 'display: flex; gap: 4px; margin-bottom: 4px;';
+                
+                var colInput = document.createElement('input');
+                colInput.type = 'text';
+                colInput.value = col;
+                colInput.style.cssText = 'background: #0d0d1a; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px; flex: 1;';
+                
+                var delBtn = document.createElement('button');
+                delBtn.textContent = 'X';
+                delBtn.style.cssText = 'background: transparent; border: 1px solid #ef4444; color: #ef4444; border-radius: 4px; cursor: pointer; width: 24px; height: 24px; flex-shrink: 0;';
+                delBtn.addEventListener('click', function() {
+                    columns.splice(index, 1);
+                    renderColumns();
+                    updateNovaUIProperty(comp.id, 'columns', columns);
+                    saveHistory();
+                });
+                
+                colInput.addEventListener('input', function() {
+                    columns[index] = colInput.value;
+                    updateNovaUIProperty(comp.id, 'columns', columns);
+                });
+                
+                row.appendChild(colInput);
+                row.appendChild(delBtn);
+                colsContainer.appendChild(row);
             });
-            propsBody.appendChild(section);
+            
+            function renderColumns() {
+                colsContainer.innerHTML = '';
+                columns.forEach(function(col, index) {
+                    var row = document.createElement('div');
+                    row.className = 'ne-item-row';
+                    row.style.cssText = 'display: flex; gap: 4px; margin-bottom: 4px;';
+                    
+                    var colInput = document.createElement('input');
+                    colInput.type = 'text';
+                    colInput.value = col;
+                    colInput.style.cssText = 'background: #0d0d1a; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px; flex: 1;';
+                    
+                    var delBtn = document.createElement('button');
+                    delBtn.textContent = 'X';
+                    delBtn.style.cssText = 'background: transparent; border: 1px solid #ef4444; color: #ef4444; border-radius: 4px; cursor: pointer; width: 24px; height: 24px; flex-shrink: 0;';
+                    delBtn.addEventListener('click', function() {
+                        columns.splice(index, 1);
+                        renderColumns();
+                        updateNovaUIProperty(comp.id, 'columns', columns);
+                        saveHistory();
+                    });
+                    
+                    colInput.addEventListener('input', function() {
+                        columns[index] = colInput.value;
+                        updateNovaUIProperty(comp.id, 'columns', columns);
+                    });
+                    
+                    row.appendChild(colInput);
+                    row.appendChild(delBtn);
+                    colsContainer.appendChild(row);
+                });
+            }
+            
+            renderColumns();
+            container.appendChild(colsContainer);
+            
+            var addColBtn = document.createElement('button');
+            addColBtn.textContent = '+ Agregar Columna';
+            addColBtn.style.cssText = 'width: 100%; background: rgba(99,102,241,0.1); border: 1px dashed #6366f1; color: #6366f1; border-radius: 4px; padding: 6px; font-size: 11px; cursor: pointer; margin-bottom: 8px;';
+            addColBtn.addEventListener('click', function() {
+                columns.push('Nueva Columna');
+                renderColumns();
+                updateNovaUIProperty(comp.id, 'columns', columns);
+                saveHistory();
+            });
+            container.appendChild(addColBtn);
+            
+            // Filas
+            var rowsLabel = document.createElement('div');
+            rowsLabel.textContent = 'Cantidad de filas:';
+            rowsLabel.style.cssText = 'font-size: 11px; color: #6a6a8a; margin-bottom: 4px;';
+            container.appendChild(rowsLabel);
+            
+            var rowsWrapper = document.createElement('div');
+            rowsWrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+            
+            var rowsInput = document.createElement('input');
+            rowsInput.type = 'number';
+            rowsInput.min = 1;
+            rowsInput.max = 50;
+            rowsInput.value = rows;
+            rowsInput.style.cssText = 'width: 60px; background: #0d0d1a; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px;';
+            rowsInput.addEventListener('input', function() {
+                rows = parseInt(rowsInput.value) || 5;
+                comp.props.rows = rows;
+                updateNovaUIProperty(comp.id, 'rows', rows);
+            });
+            rowsInput.addEventListener('change', function() { saveHistory(); });
+            
+            rowsWrapper.appendChild(rowsInput);
+            container.appendChild(rowsWrapper);
+            
+            fieldEl.appendChild(container);
+        },
+
+        _addTabsEditor: function(section, comp) {
+            var fieldEl = document.createElement('div');
+            fieldEl.className = 'ne-props-field';
+            
+            var labelEl = document.createElement('label');
+            labelEl.textContent = 'Pestanas (Tabs)';
+            fieldEl.appendChild(labelEl);
+            
+            var container = document.createElement('div');
+            container.style.cssText = 'margin-top: 4px;';
+            
+            var tabs = comp.props.tabs || [
+                { label: 'Tab 1', content: 'Contenido 1' },
+                { label: 'Tab 2', content: 'Contenido 2' }
+            ];
+            comp.props.tabs = tabs;
+            
+            function renderTabs() {
+                container.innerHTML = '';
+                tabs.forEach(function(tab, index) {
+                    var tabBox = document.createElement('div');
+                    tabBox.style.cssText = 'background: #0d0d1a; border: 1px solid #2a2a4a; border-radius: 4px; padding: 8px; margin-bottom: 8px;';
+                    
+                    var header = document.createElement('div');
+                    header.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;';
+                    
+                    var tabLabel = document.createElement('span');
+                    tabLabel.textContent = 'Tab ' + (index + 1);
+                    tabLabel.style.cssText = 'font-size: 11px; color: #6366f1; font-weight: 600;';
+                    
+                    var delBtn = document.createElement('button');
+                    delBtn.textContent = 'X';
+                    delBtn.style.cssText = 'background: transparent; border: 1px solid #ef4444; color: #ef4444; border-radius: 4px; cursor: pointer; width: 20px; height: 20px; font-size: 10px;';
+                    delBtn.addEventListener('click', function() {
+                        tabs.splice(index, 1);
+                        renderTabs();
+                        updateNovaUIProperty(comp.id, 'tabs', tabs);
+                        saveHistory();
+                    });
+                    
+                    header.appendChild(tabLabel);
+                    header.appendChild(delBtn);
+                    tabBox.appendChild(header);
+                    
+                    var labelInput = document.createElement('input');
+                    labelInput.type = 'text';
+                    labelInput.value = tab.label;
+                    labelInput.placeholder = 'Titulo del tab';
+                    labelInput.style.cssText = 'width: 100%; background: #1a1a2e; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px; margin-bottom: 4px;';
+                    labelInput.addEventListener('input', function() {
+                        tab.label = labelInput.value;
+                        updateNovaUIProperty(comp.id, 'tabs', tabs);
+                    });
+                    
+                    var contentInput = document.createElement('textarea');
+                    contentInput.value = tab.content || '';
+                    contentInput.placeholder = 'Contenido HTML';
+                    contentInput.rows = 2;
+                    contentInput.style.cssText = 'width: 100%; background: #1a1a2e; border: 1px solid #2a2a4a; color: #e0e0f0; border-radius: 4px; padding: 4px 6px; font-size: 11px;';
+                    contentInput.addEventListener('input', function() {
+                        tab.content = contentInput.value;
+                        updateNovaUIProperty(comp.id, 'tabs', tabs);
+                    });
+                    
+                    tabBox.appendChild(labelInput);
+                    tabBox.appendChild(contentInput);
+                    container.appendChild(tabBox);
+                });
+                
+                var addBtn = document.createElement('button');
+                addBtn.textContent = '+ Agregar Tab';
+                addBtn.style.cssText = 'width: 100%; background: rgba(99,102,241,0.1); border: 1px dashed #6366f1; color: #6366f1; border-radius: 4px; padding: 6px; font-size: 11px; cursor: pointer;';
+                addBtn.addEventListener('click', function() {
+                    tabs.push({ label: 'Nuevo Tab', content: 'Contenido' });
+                    renderTabs();
+                    updateNovaUIProperty(comp.id, 'tabs', tabs);
+                    saveHistory();
+                });
+                container.appendChild(addBtn);
+            }
+            
+            renderTabs();
+            fieldEl.appendChild(container);
         },
 
         _updateOverlayAndReal: function (id) {
@@ -805,7 +1328,7 @@
                 case 'sendBack': if (id) UI.sendToBack(id); break;
                 case 'duplicate': if (id) UI.duplicateComponent(id); break;
                 case 'delete': if (id) ConfirmDialog.show('\u00bfEliminar componente?').then(function (ok) { if (ok) UI.removeComponent(id); }); break;
-                case 'editProps': if (id) UI.selectComponent(id); break;
+                case 'editProps': if (id) UI.openPropertiesPanel(id); break;
                 case 'undo': undo(); break;
                 case 'redo': redo(); break;
                 case 'clear': ConfirmDialog.show('\u00bfLimpiar todo?').then(function (ok) { if (ok) UI.clearDesign(); }); break;
