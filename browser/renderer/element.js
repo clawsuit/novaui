@@ -151,6 +151,25 @@ class NovaUIElement {
                 if (oldValue) this._domElement.classList.remove(...oldValue.split(' '));
                 if (value) this._domElement.classList.add(...value.split(' '));
                 break;
+            case 'bgColor':
+            case 'backgroundColor':
+                this._domElement.style.backgroundColor = value;
+                break;
+            case 'textColor':
+            case 'color':
+                this._domElement.style.color = value;
+                break;
+            case 'borderColor':
+                this._domElement.style.borderColor = value;
+                break;
+            case 'titleColor':
+                // Para Window - busca el titulo
+                const titleEl = this._domElement.querySelector('.nu-window-title');
+                if (titleEl) titleEl.style.color = value;
+                break;
+            case 'fontSize':
+                this._domElement.style.fontSize = typeof value === 'number' ? `${value}px` : value;
+                break;
             default:
                 if (key.startsWith('data-')) {
                     this._domElement.setAttribute(key, value);
