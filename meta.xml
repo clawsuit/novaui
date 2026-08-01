@@ -1,0 +1,125 @@
+<meta>
+    <info author="NovaUI Team" version="1.0.0" name="novaui" description="Modern, complete UI library for MTA:SA with CEF rendering. 100+ components, themes, animations, and more." type="misc"/>
+    
+    <!-- Scripts -->
+    <script src="client.lua" type="client"/>
+    <script src="lua/bridge.lua" type="client"/>
+    <script src="lua/manager.lua" type="client"/>
+    <script src="lua/element.lua" type="client"/>
+    <script src="lua/events.lua" type="client"/>
+    <script src="lua/theme.lua" type="client"/>
+    <script src="lua/animation.lua" type="client"/>
+    <script src="lua/api.lua" type="client"/>
+    <script src="lua/exports.lua" type="client"/>
+    <script src="lua/import.lua" type="client"/>
+    <file src="lua/classlib.lua" type="client"/>
+    
+    <!-- Component scripts -->
+    <script src="lua/components/window.lua" type="client"/>
+    <script src="lua/components/panel.lua" type="client"/>
+    <script src="lua/components/button.lua" type="client"/>
+    <script src="lua/components/label.lua" type="client"/>
+    <script src="lua/components/input.lua" type="client"/>
+    <script src="lua/components/checkbox.lua" type="client"/>
+    <script src="lua/components/switch.lua" type="client"/>
+    <script src="lua/components/slider.lua" type="client"/>
+    <script src="lua/components/tabs.lua" type="client"/>
+    <script src="lua/components/modal.lua" type="client"/>
+    <script src="lua/components/notification.lua" type="client"/>
+    <script src="lua/components/dropdown.lua" type="client"/>
+    <script src="lua/components/table.lua" type="client"/>
+    <script src="lua/components/scrollview.lua" type="client"/>
+    <script src="lua/components/tooltip.lua" type="client"/>
+    <script src="lua/components/progress.lua" type="client"/>
+    <script src="lua/components/card.lua" type="client"/>
+    <script src="lua/components/separator.lua" type="client"/>
+    
+    <!-- Test (remove in production) -->
+    <script src="test.lua" type="client"/>
+    
+    <!-- NovaEditor (fusionado en NovaUI) -->
+    <script src="editor/client.lua" type="client"/>
+    <script src="editor/lua/history.lua" type="client"/>
+    <script src="editor/lua/component_props.lua" type="client"/>
+    <script src="editor/lua/editor.lua" type="client"/>
+    
+    <!-- CEF Browser -->
+    <file src="browser/index.html" type="client"/>
+    <file src="browser/app.js" type="client"/>
+    <file src="browser/styles.css" type="client"/>
+    
+    <!-- JS Renderer -->
+    <file src="browser/renderer/renderer.js" type="client"/>
+    <file src="browser/renderer/element.js" type="client"/>
+    <file src="browser/renderer/eventBus.js" type="client"/>
+    
+    <!-- JS Components -->
+    <file src="browser/components/Window.js" type="client"/>
+    <file src="browser/components/Panel.js" type="client"/>
+    <file src="browser/components/Button.js" type="client"/>
+    <file src="browser/components/Label.js" type="client"/>
+    <file src="browser/components/Input.js" type="client"/>
+    <file src="browser/components/Checkbox.js" type="client"/>
+    <file src="browser/components/Switch.js" type="client"/>
+    <file src="browser/components/Slider.js" type="client"/>
+    <file src="browser/components/Tabs.js" type="client"/>
+    <file src="browser/components/Modal.js" type="client"/>
+    <file src="browser/components/Notification.js" type="client"/>
+    <file src="browser/components/Dropdown.js" type="client"/>
+    <file src="browser/components/Table.js" type="client"/>
+    <file src="browser/components/ScrollView.js" type="client"/>
+    <file src="browser/components/Tooltip.js" type="client"/>
+    <file src="browser/components/Progress.js" type="client"/>
+    <file src="browser/components/Card.js" type="client"/>
+    <file src="browser/components/Separator.js" type="client"/>
+    
+    <!-- Themes -->
+    <file src="browser/themes/default.js" type="client"/>
+    <file src="browser/themes/dark.js" type="client"/>
+    <file src="browser/themes/light.js" type="client"/>
+    <file src="browser/themes/purple.js" type="client"/>
+    <file src="browser/themes/cyberpunk.js" type="client"/>
+    <file src="browser/themes/glass.js" type="client"/>
+    <file src="browser/themes/liquidglass.js" type="client"/>
+    
+    <!-- Utils -->
+    <file src="browser/utils/helpers.js" type="client"/>
+    <file src="browser/utils/animation.js" type="client"/>
+    
+    <!-- NovaEditor (integrado en el CEF de NovaUI) -->
+    <file src="browser/editor.js" type="client"/>
+    <file src="browser/editor-styles.css" type="client"/>
+    
+    <!-- Export -->
+    <export function="novaui_create" type="client"/>
+    <export function="novaui_createEx" type="client"/>
+    <export function="novaui_destroy" type="client"/>
+    <export function="novaui_destroyEx" type="client"/>
+    <export function="novaui_setParentEx" type="client"/>
+    <export function="novaui_setProperty" type="client"/>
+    <export function="novaui_setPropertyEx" type="client"/>
+    <export function="novaui_getProperty" type="client"/>
+    <export function="novaui_getPropertyEx" type="client"/>
+    <export function="novaui_call" type="client"/>
+    <export function="novaui_createElement" type="client"/>
+    <export function="novaui_setTheme" type="client"/>
+    <export function="novaui_getTheme" type="client"/>
+    <export function="novaui_registerComponent" type="client"/>
+    <export function="novaui_getComponentList" type="client"/>
+    <export function="novaui_onEx" type="client"/>
+    <export function="novaui_offEx" type="client"/>
+    <export function="novaui_addEx" type="client"/>
+    <export function="novaui_getChildrenEx" type="client"/>
+    <export function="novaui_getInfoEx" type="client"/>
+    <export function="novaui_getElementIDs" type="client"/>
+    <export function="novaui_getDefaultProps" type="client"/>
+    <export function="novaui_import" type="client"/>
+    <export function="novaui_importOOP" type="client"/>
+    
+    <!-- NovaEditor Exports -->
+    <export function="novaeditor_open" type="client"/>
+    <export function="novaeditor_close" type="client"/>
+    <export function="novaeditor_getDesignCode" type="client"/>
+    <export function="novaeditor_getDesignTree" type="client"/>
+    <export function="novaeditor_loadDesign" type="client"/>
+</meta>

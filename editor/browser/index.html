@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaEditor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="toolbar">
+        <div class="toolbar-left">
+            <span class="toolbar-title">NovaEditor</span>
+            <div class="toolbar-separator"></div>
+            <button class="tool-btn" id="btnUndo" title="Deshacer (Ctrl+Z)">↩</button>
+            <button class="tool-btn" id="btnRedo" title="Rehacer (Ctrl+Y)">↪</button>
+            <div class="toolbar-separator"></div>
+            <button class="tool-btn" id="btnCode" title="Ver codigo generado">Codigo</button>
+            <button class="tool-btn" id="btnSave" title="Guardar diseno">Guardar</button>
+            <button class="tool-btn" id="btnLoad" title="Cargar diseno">Cargar</button>
+            <button class="tool-btn" id="btnComponents" title="Ver componentes">Componentes</button>
+        </div>
+        <div class="toolbar-right">
+            <span class="toolbar-hint">Click derecho para opciones</span>
+            <button class="tool-btn danger" id="btnClear" title="Limpiar todo">Limpiar</button>
+            <button class="tool-btn" id="btnClose" title="Cerrar editor (Esc)">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="components-list-panel" class="list-panel">
+        <div class="list-panel-header">
+            <span>Componentes</span>
+            <span class="list-count" id="comp-count">0</span>
+        </div>
+        <div class="list-panel-body" id="components-list">
+            <div class="list-empty">Sin componentes</div>
+        </div>
+    </div>
+
+    <div id="canvas">
+        <div id="canvas-hint">
+            <div class="hint-icon">+</div>
+            <div class="hint-text">Click derecho en el canvas para comenzar</div>
+            <div class="hint-sub">Selecciona un componente y arrastra para darle tamano</div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="context-menu hidden">
+        <div class="menu-submenu">
+            <div class="menu-item submenu-trigger">Agregar componente</div>
+            <div class="submenu-content" id="component-submenu"></div>
+        </div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-action="code">Ver codigo</div>
+        <div class="menu-item" data-action="save">Guardar diseno</div>
+        <div class="menu-item" data-action="load">Cargar diseno</div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-action="undo">Deshacer</div>
+        <div class="menu-item" data-action="redo">Rehacer</div>
+        <div class="menu-separator"></div>
+        <div class="menu-item danger" data-action="clear">Limpiar todo</div>
+        <div class="menu-item" data-action="close">Cerrar editor</div>
+    </div>
+
+    <div id="component-menu" class="context-menu hidden">
+        <div class="menu-item component-name" id="comp-menu-name"></div>
+        <div class="menu-separator"></div>
+        <div class="menu-item" data-action="edit-props">Editar propiedades</div>
+        <div class="menu-item" data-action="duplicate">Duplicar</div>
+        <div class="menu-item" data-action="bring-front">Traer al frente</div>
+        <div class="menu-item" data-action="send-back">Enviar al fondo</div>
+        <div class="menu-submenu" id="add-child-submenu">
+            <div class="menu-item submenu-trigger">Agregar componente</div>
+            <div class="submenu-content" id="child-component-submenu"></div>
+        </div>
+        <div class="menu-separator"></div>
+        <div class="menu-item danger" data-action="delete">Eliminar</div>
+    </div>
+
+    <div id="properties-panel" class="side-panel hidden">
+        <div class="panel-header">
+            <span>Propiedades</span>
+            <button class="panel-close" id="props-close">✕</button>
+        </div>
+        <div class="panel-body" id="props-body"></div>
+    </div>
+
+    <div id="code-panel" class="side-panel hidden">
+        <div class="panel-header">
+            <span>Codigo generado</span>
+            <div class="panel-header-actions">
+                <button class="tool-btn xs" id="code-copy">Copiar</button>
+                <button class="panel-close" id="code-close">✕</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <pre id="code-content" class="code-block">-- No hay componentes en el diseno</pre>
+        </div>
+    </div>
+
+    <div id="save-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Guardar diseno</span>
+                <button class="panel-close" id="save-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <label class="prop-label">Nombre del diseno</label>
+                <input type="text" id="save-name" class="modal-input" placeholder="Mi diseno">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="save-cancel">Cancelar</button>
+                <button class="btn btn-primary" id="save-confirm">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="load-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Cargar diseno</span>
+                <button class="panel-close" id="load-close">✕</button>
+            </div>
+            <div class="modal-body" id="load-list"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="load-cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <span id="confirm-title">Confirmar</span>
+                <button class="panel-close" id="confirm-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">¿Estás seguro?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="confirm-cancel">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-ok">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="size-preview" class="size-preview hidden"></div>
+    <div id="placement-badge" class="placement-badge hidden"></div>
+
+    <div id="notifications-container" class="notifications-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

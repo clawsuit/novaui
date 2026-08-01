@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="chrome=1">
+    <title>NovaUI</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@100;300;400;500;600;700;900&family=Poppins:wght@100;300;400;500;600;700;900&family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="editor-styles.css">
+    
+    <!-- Utils -->
+    <script src="utils/helpers.js"></script>
+    <script src="utils/animation.js"></script>
+    
+    <!-- Renderer Core -->
+    <script src="renderer/eventBus.js"></script>
+    <script src="renderer/element.js"></script>
+    <script src="renderer/renderer.js"></script>
+    
+    <!-- Themes -->
+    <script src="themes/default.js"></script>
+    <script src="themes/dark.js"></script>
+    <script src="themes/light.js"></script>
+    <script src="themes/purple.js"></script>
+    <script src="themes/cyberpunk.js"></script>
+    
+    <!-- Components -->
+    <script src="components/Button.js"></script>
+    <script src="components/Label.js"></script>
+    <script src="components/Input.js"></script>
+    <script src="components/Panel.js"></script>
+    <script src="components/Window.js"></script>
+    <script src="components/Checkbox.js"></script>
+    <script src="components/Switch.js"></script>
+    <script src="components/Slider.js"></script>
+    <script src="components/Card.js"></script>
+    <script src="components/Tabs.js"></script>
+    <script src="components/Modal.js"></script>
+    <script src="components/Notification.js"></script>
+    <script src="components/Dropdown.js"></script>
+    <script src="components/Table.js"></script>
+    <script src="components/ScrollView.js"></script>
+    <script src="components/Tooltip.js"></script>
+    <script src="components/Progress.js"></script>
+    
+    <!-- NovaEditor (integrado en el mismo CEF) -->
+    <script src="editor.js"></script>
+    
+    <!-- App Bootstrap -->
+    <script src="app.js"></script>
+</head>
+<body>
+    <!-- Main NovaUI Root Container -->
+    <div id="novaui-root"></div>
+    
+    <!-- Notification Container (fixed position) -->
+    <div id="novaui-notifications" 
+         style="position:fixed;top:16px;right:16px;z-index:1100;pointer-events:none;display:flex;flex-direction:column;gap:8px;">
+    </div>
+    
+    <!-- Modal Container (fixed position) -->
+    <div id="novaui-modals" 
+         style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1050;pointer-events:none;">
+    </div>
+    
+    <!-- Tooltip Container -->
+    <div id="novaui-tooltips"
+         style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1020;pointer-events:none;">
+    </div>
+    
+    <!-- Context Menu Container -->
+    <div id="novaui-contextmenu"
+         style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1200;pointer-events:none;">
+    </div>
+    
+    <!-- Loading / Spinner Container -->
+    <div id="novaui-loading"
+         style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1400;pointer-events:none;display:none;">
+    </div>
+
+    <!-- ============================================================
+         NovaEditor - Integrado en el mismo CEF de NovaUI
+         Todos los IDs usan prefijo ne- para evitar colisiones
+         ============================================================ -->
+    <div id="ne-editor" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:2000;background:transparent;font-family:'Segoe UI',system-ui,sans-serif;color:#e0e0f0;overflow:hidden;">
+        <!-- Toolbar -->
+        <div id="ne-toolbar" style="position:fixed;top:0;left:0;right:0;height:44px;background:#0d0d1a;border-bottom:1px solid #2a2a4a;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:1000;">
+            <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-weight:700;font-size:14px;color:#6366f1;letter-spacing:0.5px;">NovaEditor</span>
+                <div style="width:1px;height:24px;background:#2a2a4a;margin:0 4px;"></div>
+                <button class="ne-tool-btn" id="ne-btnUndo" title="Deshacer (Ctrl+Z)">&#8617;</button>
+                <button class="ne-tool-btn" id="ne-btnRedo" title="Rehacer (Ctrl+Y)">&#8618;</button>
+                <div style="width:1px;height:24px;background:#2a2a4a;margin:0 4px;"></div>
+                <button class="ne-tool-btn" id="ne-btnCode" title="Ver codigo generado">Codigo</button>
+                <button class="ne-tool-btn" id="ne-btnSave" title="Guardar diseno">Guardar</button>
+                <button class="ne-tool-btn" id="ne-btnLoad" title="Cargar diseno">Cargar</button>
+                <button class="ne-tool-btn" id="ne-btnComponents" title="Ver componentes">Componentes</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11px;color:#6a6a8a;margin-right:8px;">Click derecho para opciones</span>
+                <button class="ne-tool-btn ne-danger" id="ne-btnClear" title="Limpiar todo">Limpiar</button>
+                <button class="ne-tool-btn" id="ne-btnClose" title="Cerrar editor (Esc)">Cerrar</button>
+            </div>
+        </div>
+
+        <!-- Components List Panel (oculto por defecto, hover sobre boton "Componentes") -->
+        <div id="ne-components-list-panel" style="position:fixed;top:44px;left:0;bottom:0;width:200px;background:#1a1a2e;border-right:1px solid #2a2a4a;flex-direction:column;display:none;">
+            <div style="padding:10px 12px;border-bottom:1px solid #2a2a4a;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:600;">Componentes</span>
+                <span id="ne-comp-count" style="font-size:11px;color:#6a6a8a;">0</span>
+            </div>
+            <div id="ne-components-list" style="flex:1;overflow-y:auto;padding:4px;">
+                <div class="ne-list-empty">Sin componentes</div>
+            </div>
+        </div>
+
+        <!-- Canvas (transparente con cuadricula, ocupa todo el area bajo el toolbar) -->
+        <div id="ne-canvas" style="position:fixed;top:44px;left:0;right:0;bottom:0;background:transparent;overflow:hidden;z-index:800;">
+            <div id="ne-canvas-hint" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#4a4a6a;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,0.8);">
+                <div style="font-size:48px;margin-bottom:8px;">+</div>
+                <div style="font-size:14px;">Click derecho en el canvas para comenzar</div>
+                <div style="font-size:11px;margin-top:4px;">Selecciona un componente y arrastra para darle tamano</div>
+            </div>
+        </div>
+
+        <!-- Context Menu (canvas) -->
+        <div id="ne-context-menu" class="ne-context-menu hidden">
+            <div class="ne-menu-submenu">
+                <div class="ne-menu-item ne-submenu-trigger">Agregar componente</div>
+                <div class="ne-submenu-content" id="ne-component-submenu"></div>
+            </div>
+            <div class="ne-menu-separator"></div>
+            <div class="ne-menu-item" data-action="code">Ver codigo</div>
+            <div class="ne-menu-item" data-action="save">Guardar diseno</div>
+            <div class="ne-menu-item" data-action="load">Cargar diseno</div>
+            <div class="ne-menu-separator"></div>
+            <div class="ne-menu-item" data-action="undo">Deshacer</div>
+            <div class="ne-menu-item" data-action="redo">Rehacer</div>
+            <div class="ne-menu-separator"></div>
+            <div class="ne-menu-item ne-danger" data-action="clear">Limpiar todo</div>
+            <div class="ne-menu-item" data-action="close">Cerrar editor</div>
+        </div>
+
+        <!-- Component Menu -->
+        <div id="ne-component-menu" class="ne-context-menu hidden">
+            <div class="ne-menu-item ne-component-name" id="ne-comp-menu-name"></div>
+            <div class="ne-menu-separator"></div>
+            <div class="ne-menu-item" data-action="edit-props">Editar propiedades</div>
+            <div class="ne-menu-item" data-action="duplicate">Duplicar</div>
+            <div class="ne-menu-item" data-action="bring-front">Traer al frente</div>
+            <div class="ne-menu-item" data-action="send-back">Enviar al fondo</div>
+            <div class="ne-menu-submenu" id="ne-add-child-submenu">
+                <div class="ne-menu-item ne-submenu-trigger">Agregar componente</div>
+                <div class="ne-submenu-content" id="ne-child-component-submenu"></div>
+            </div>
+            <div class="ne-menu-separator"></div>
+            <div class="ne-menu-item ne-danger" data-action="delete">Eliminar</div>
+        </div>
+
+        <!-- Properties Panel -->
+        <div id="ne-properties-panel" class="ne-side-panel hidden">
+            <div class="ne-panel-header">
+                <span>Propiedades</span>
+                <button class="ne-panel-close" id="ne-props-close">&#10005;</button>
+            </div>
+            <div class="ne-panel-body" id="ne-props-body"></div>
+        </div>
+
+        <!-- Code Panel -->
+        <div id="ne-code-panel" class="ne-side-panel hidden">
+            <div class="ne-panel-header">
+                <span>Codigo generado</span>
+                <div style="display:flex;gap:4px;">
+                    <button class="ne-tool-btn ne-xs" id="ne-code-copy">Copiar</button>
+                    <button class="ne-panel-close" id="ne-code-close">&#10005;</button>
+                </div>
+            </div>
+            <div class="ne-panel-body">
+                <pre id="ne-code-content" class="ne-code-block">-- No hay componentes en el diseno</pre>
+            </div>
+        </div>
+
+        <!-- Save Modal -->
+        <div id="ne-save-modal" class="ne-modal-overlay hidden">
+            <div class="ne-modal">
+                <div class="ne-modal-header">
+                    <span>Guardar diseno</span>
+                    <button class="ne-panel-close" id="ne-save-close">&#10005;</button>
+                </div>
+                <div class="ne-modal-body">
+                    <label class="ne-prop-label">Nombre del diseno</label>
+                    <input type="text" id="ne-save-name" class="ne-modal-input" placeholder="Mi diseno">
+                </div>
+                <div class="ne-modal-footer">
+                    <button class="ne-btn ne-btn-secondary" id="ne-save-cancel">Cancelar</button>
+                    <button class="ne-btn ne-btn-primary" id="ne-save-confirm">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Load Modal -->
+        <div id="ne-load-modal" class="ne-modal-overlay hidden">
+            <div class="ne-modal">
+                <div class="ne-modal-header">
+                    <span>Cargar diseno</span>
+                    <button class="ne-panel-close" id="ne-load-close">&#10005;</button>
+                </div>
+                <div class="ne-modal-body" id="ne-load-list"></div>
+                <div class="ne-modal-footer">
+                    <button class="ne-btn ne-btn-secondary" id="ne-load-cancel">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm Modal -->
+        <div id="ne-confirm-modal" class="ne-modal-overlay hidden">
+            <div class="ne-modal">
+                <div class="ne-modal-header">
+                    <span id="ne-confirm-title">Confirmar</span>
+                    <button class="ne-panel-close" id="ne-confirm-close">&#10005;</button>
+                </div>
+                <div class="ne-modal-body">
+                    <p id="ne-confirm-message">&#191;Est&#225;s seguro?</p>
+                </div>
+                <div class="ne-modal-footer">
+                    <button class="ne-btn ne-btn-secondary" id="ne-confirm-cancel">Cancelar</button>
+                    <button class="ne-btn ne-btn-primary" id="ne-confirm-ok">Confirmar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Size Preview -->
+        <div id="ne-size-preview" class="ne-size-preview hidden"></div>
+        <!-- Placement Badge -->
+        <div id="ne-placement-badge" class="ne-placement-badge hidden"></div>
+        <!-- Notifications -->
+        <div id="ne-notifications-container" class="ne-notifications-container"></div>
+    </div>
+</body>
+</html>

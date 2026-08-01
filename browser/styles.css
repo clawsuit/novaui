@@ -1,0 +1,441 @@
+/*
+ * NovaUI - Global Styles
+ * Modern, minimal, glassmorphism-ready UI library for MTA:SA
+ */
+
+/* ========================================
+   CSS Custom Properties (Theme Variables)
+   ======================================== */
+:root {
+    /* Colors */
+    --primary: #6366F1;
+    --secondary: #8B5CF6;
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #3B82F6;
+    --accent: #EC4899;
+    --background: #0F172A;
+    --surface: #1E293B;
+    --card: #334155;
+    --border: #475569;
+    --overlay: rgba(0,0,0,0.6);
+    --text: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --input: #1E293B;
+    --input-text: #F8FAFC;
+    --input-placeholder: #64748B;
+    --input-border: #475569;
+    --input-focus: #6366F1;
+    --shadow: rgba(0,0,0,0.3);
+    --shadow-lg: rgba(0,0,0,0.5);
+    --scrollbar: #475569;
+    --scrollbar-hover: #64748B;
+    --ripple: rgba(255,255,255,0.3);
+    --glass: rgba(30,41,59,0.7);
+    --glass-border: rgba(255,255,255,0.08);
+    --gradient-from: #6366F1;
+    --gradient-to: #8B5CF6;
+
+    /* Typography */
+    --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --font-size-xs: 11px;
+    --font-size-sm: 13px;
+    --font-size-base: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-2xl: 24px;
+    --font-size-3xl: 30px;
+    --font-size-4xl: 36px;
+    --font-weight-thin: 100;
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-black: 900;
+
+    /* Border Radius */
+    --radius-none: 0px;
+    --radius-sm: 4px;
+    --radius-base: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 24px;
+    --radius-full: 9999px;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-base: 12px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-base: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.3);
+    --shadow-xl: 0 20px 25px rgba(0,0,0,0.4);
+    --shadow-2xl: 0 25px 50px rgba(0,0,0,0.5);
+    --shadow-inner: inset 0 2px 4px rgba(0,0,0,0.3);
+
+    /* Transitions */
+    --transition-fast: 100ms ease;
+    --transition-normal: 200ms ease;
+    --transition-slow: 300ms ease;
+    --transition-slower: 500ms ease;
+
+    /* Blur Effects */
+    --blur-sm: 4px;
+    --blur-base: 8px;
+    --blur-md: 12px;
+    --blur-lg: 16px;
+    --blur-xl: 24px;
+
+    /* Z-Index Layers */
+    --z-dropdown: 1000;
+    --z-tooltip: 1020;
+    --z-modal: 1050;
+    --z-notification: 1100;
+    --z-contextmenu: 1200;
+    --z-inspector: 1300;
+    --z-loading: 1400;
+    --z-maximized: 1500;
+}
+
+/* ========================================
+   Reset & Base Styles
+   ======================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+#novaui-root {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+/* Prevent text selection globally */
+.no-select {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* ========================================
+   Scrollbar Styling
+   ======================================== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-hover);
+}
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ========================================
+   NovaUI Element Base
+   ======================================== */
+.nu-element {
+    position: relative;
+    transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+.nu-element.nu-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.nu-element.nu-hidden {
+    display: none !important;
+}
+
+/* ========================================
+   Glass Effect
+   ======================================== */
+.nu-glass {
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur-base));
+    -webkit-backdrop-filter: blur(var(--blur-base));
+    border: 1px solid var(--glass-border);
+}
+
+.nu-glass-sm {
+    backdrop-filter: blur(var(--blur-sm));
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+
+.nu-glass-md {
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+}
+
+.nu-glass-lg {
+    backdrop-filter: blur(var(--blur-lg));
+    -webkit-backdrop-filter: blur(var(--blur-lg));
+}
+
+/* ========================================
+   Selection
+   ======================================== */
+::selection {
+    background: var(--selection, rgba(99,102,241,0.3));
+    color: inherit;
+}
+
+/* ========================================
+   Animation Classes
+   ======================================== */
+.nu-animate-fade-in {
+    animation: nu-fade-in 0.2s ease forwards;
+}
+
+.nu-animate-fade-out {
+    animation: nu-fade-out 0.2s ease forwards;
+}
+
+.nu-animate-slide-in-up {
+    animation: nu-slide-in-up 0.3s ease forwards;
+}
+
+.nu-animate-slide-in-down {
+    animation: nu-slide-in-down 0.3s ease forwards;
+}
+
+.nu-animate-slide-in-left {
+    animation: nu-slide-in-left 0.3s ease forwards;
+}
+
+.nu-animate-slide-in-right {
+    animation: nu-slide-in-right 0.3s ease forwards;
+}
+
+.nu-animate-scale-in {
+    animation: nu-scale-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.nu-animate-zoom-in {
+    animation: nu-zoom-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.nu-animate-bounce-in {
+    animation: nu-bounce-in 0.5s ease forwards;
+}
+
+/* Keyframes */
+@keyframes nu-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes nu-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes nu-slide-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nu-slide-in-down {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nu-slide-in-left {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes nu-slide-in-right {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes nu-scale-in {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nu-zoom-in {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nu-bounce-in {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes nu-rotate-in {
+    from { opacity: 0; transform: rotate(-180deg) scale(0.3); }
+    to { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+@keyframes nu-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes nu-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes nu-glow {
+    0%, 100% { box-shadow: 0 0 5px var(--primary); }
+    50% { box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary); }
+}
+
+@keyframes nu-breathing {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+@keyframes nu-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   Responsive Typography
+   ======================================== */
+.nu-text-xs { font-size: var(--font-size-xs); }
+.nu-text-sm { font-size: var(--font-size-sm); }
+.nu-text-base { font-size: var(--font-size-base); }
+.nu-text-md { font-size: var(--font-size-md); }
+.nu-text-lg { font-size: var(--font-size-lg); }
+.nu-text-xl { font-size: var(--font-size-xl); }
+.nu-text-2xl { font-size: var(--font-size-2xl); }
+.nu-text-3xl { font-size: var(--font-size-3xl); }
+.nu-text-4xl { font-size: var(--font-size-4xl); }
+
+.nu-weight-thin { font-weight: var(--font-weight-thin); }
+.nu-weight-light { font-weight: var(--font-weight-light); }
+.nu-weight-normal { font-weight: var(--font-weight-normal); }
+.nu-weight-medium { font-weight: var(--font-weight-medium); }
+.nu-weight-semibold { font-weight: var(--font-weight-semibold); }
+.nu-weight-bold { font-weight: var(--font-weight-bold); }
+.nu-weight-black { font-weight: var(--font-weight-black); }
+
+/* Text colors */
+.nu-text-primary { color: var(--primary); }
+.nu-text-secondary { color: var(--text-secondary); }
+.nu-text-muted { color: var(--text-muted); }
+.nu-text-success { color: var(--success); }
+.nu-text-warning { color: var(--warning); }
+.nu-text-danger { color: var(--danger); }
+.nu-text-info { color: var(--info); }
+
+/* Text Alignment */
+.nu-text-left { text-align: left; }
+.nu-text-center { text-align: center; }
+.nu-text-right { text-align: right; }
+
+/* ========================================
+   Utility Classes
+   ======================================== */
+.nu-flex { display: flex; }
+.nu-flex-row { flex-direction: row; }
+.nu-flex-col { flex-direction: column; }
+.nu-flex-wrap { flex-wrap: wrap; }
+.nu-flex-center { align-items: center; justify-content: center; }
+.nu-flex-between { justify-content: space-between; }
+.nu-flex-around { justify-content: space-around; }
+.nu-flex-start { justify-content: flex-start; }
+.nu-flex-end { justify-content: flex-end; }
+.nu-items-center { align-items: center; }
+.nu-items-start { align-items: flex-start; }
+.nu-items-end { align-items: flex-end; }
+.nu-gap-xs { gap: var(--spacing-xs); }
+.nu-gap-sm { gap: var(--spacing-sm); }
+.nu-gap-base { gap: var(--spacing-base); }
+.nu-gap-md { gap: var(--spacing-md); }
+.nu-gap-lg { gap: var(--spacing-lg); }
+.nu-gap-xl { gap: var(--spacing-xl); }
+
+.nu-p-xs { padding: var(--spacing-xs); }
+.nu-p-sm { padding: var(--spacing-sm); }
+.nu-p-base { padding: var(--spacing-base); }
+.nu-p-md { padding: var(--spacing-md); }
+.nu-p-lg { padding: var(--spacing-lg); }
+.nu-p-xl { padding: var(--spacing-xl); }
+
+.nu-m-xs { margin: var(--spacing-xs); }
+.nu-m-sm { margin: var(--spacing-sm); }
+.nu-m-base { margin: var(--spacing-base); }
+.nu-m-md { margin: var(--spacing-md); }
+.nu-m-lg { margin: var(--spacing-lg); }
+.nu-m-xl { margin: var(--spacing-xl); }
+
+.nu-rounded-sm { border-radius: var(--radius-sm); }
+.nu-rounded-base { border-radius: var(--radius-base); }
+.nu-rounded-md { border-radius: var(--radius-md); }
+.nu-rounded-lg { border-radius: var(--radius-lg); }
+.nu-rounded-xl { border-radius: var(--radius-xl); }
+.nu-rounded-2xl { border-radius: var(--radius-2xl); }
+.nu-rounded-full { border-radius: var(--radius-full); }
+
+.nu-shadow-sm { box-shadow: var(--shadow-sm); }
+.nu-shadow-base { box-shadow: var(--shadow-base); }
+.nu-shadow-md { box-shadow: var(--shadow-md); }
+.nu-shadow-lg { box-shadow: var(--shadow-lg); }
+.nu-shadow-xl { box-shadow: var(--shadow-xl); }
+.nu-shadow-2xl { box-shadow: var(--shadow-2xl); }
+.nu-shadow-inner { box-shadow: var(--shadow-inner); }
+
+.nu-w-full { width: 100%; }
+.nu-h-full { height: 100%; }
+.nu-overflow-hidden { overflow: hidden; }
+.nu-overflow-auto { overflow: auto; }
+.nu-relative { position: relative; }
+.nu-absolute { position: absolute; }
+.nu-fixed { position: fixed; }
+.nu-cursor-pointer { cursor: pointer; }
+.nu-cursor-default { cursor: default; }
+.nu-pointer-events-none { pointer-events: none; }
+.nu-pointer-events-auto { pointer-events: auto; }
