@@ -1,4 +1,4 @@
-/**
+- no se si por el/**
  * NovaEditor - Integrado en el CEF de NovaUI
  * Crea componentes directamente en JS (sin ir a Lua).
  * Lua solo se usa para guardar/cargar diseños y generar código.
@@ -110,13 +110,16 @@
         // Ajustar horizontalmente
         if (rect.right > viewW) {
             if (flipHorizontal) {
-                // Para submenus: mover a la izquierda del padre en lugar de la derecha
-                var parentRect = menu.parentElement ? menu.parentElement.getBoundingClientRect() : null;
-                if (parentRect) {
-                    menu.style.left = (parentRect.left - rect.width - 5) + 'px';
+                // Para submenus: mover a la izquierda del trigger (ne-submenu-trigger)
+                var trigger = menu.parentElement ? menu.parentElement.querySelector('.ne-submenu-trigger') : null;
+                if (trigger) {
+                    var triggerRect = trigger.getBoundingClientRect();
+                    menu.style.left = (triggerRect.left - rect.width - 2) + 'px';
+                } else {
+                    menu.style.left = (viewW - rect.width - 10) + 'px';
                 }
             } else {
-                menu.style.left = (parseFloat(menu.style.left) - (rect.right - viewW) - 10) + 'px';
+                menu.style.left = (viewW - rect.width - 10) + 'px';
             }
         }
         // Ajustar verticalmente (subir si se sale por abajo)
@@ -130,10 +133,13 @@
         // No permitir que se salga por izquierda
         if (rect.left < 0) {
             if (flipHorizontal) {
-                // Para submenus: mover a la derecha del padre
-                var parentRect = menu.parentElement ? menu.parentElement.getBoundingClientRect() : null;
-                if (parentRect) {
-                    menu.style.left = (parentRect.right + 5) + 'px';
+                // Para submenus: mover a la derecha del trigger
+                var trigger = menu.parentElement ? menu.parentElement.querySelector('.ne-submenu-trigger') : null;
+                if (trigger) {
+                    var triggerRect = trigger.getBoundingClientRect();
+                    menu.style.left = (triggerRect.right + 2) + 'px';
+                } else {
+                    menu.style.left = '10px';
                 }
             } else {
                 menu.style.left = '10px';

@@ -12,7 +12,8 @@ class NovaUIButton extends NovaUIElement {
         el.id = `nu-${this.id}`;
         
         const { text, variant = 'default', size = 'md', icon, iconPosition = 'left',
-                fullWidth, rounded, disabled, loading, className, style } = this.props;
+                fullWidth, rounded, disabled, loading, className, style,
+                bgColor, textColor } = this.props;
         
         // Base classes
         el.className = `nu-btn nu-btn-${variant} nu-btn-${size}`;
@@ -22,6 +23,17 @@ class NovaUIButton extends NovaUIElement {
         if (className) el.classList.add(...className.split(' '));
         
         el.disabled = disabled || loading;
+        
+        // Aplicar colores personalizados primero (inline styles tienen prioridad)
+        if (bgColor) {
+            el.style.backgroundColor = bgColor;
+            // Remover variante para evitar conflicto
+            el.classList.remove('nu-btn-default', 'nu-btn-secondary', 'nu-btn-ghost', 
+                'nu-btn-danger', 'nu-btn-success', 'nu-btn-warning', 'nu-btn-outline');
+        }
+        if (textColor) {
+            el.style.color = textColor;
+        }
         
         // Style
         Object.assign(el.style, style);
@@ -102,6 +114,16 @@ class NovaUIButton extends NovaUIElement {
             case 'disabled':
                 this._domElement.disabled = value;
                 this._domElement.classList.toggle('nu-disabled', value);
+                break;
+            case 'bgColor':
+                // Usar color personalizado si se especifica
+                this._domElement.style.backgroundColor = value;
+                // Remover clases de variante para evitar conflicto
+                this._domElement.classList.remove('nu-btn-default', 'nu-btn-secondary', 'nu-btn-ghost', 
+                    'nu-btn-danger', 'nu-btn-success', 'nu-btn-warning', 'nu-btn-outline');
+                break;
+            case 'textColor':
+                this._domElement.style.color = value;
                 break;
         }
     }
