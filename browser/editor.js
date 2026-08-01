@@ -90,12 +90,40 @@
         contextMenu.classList.add('hidden');
         componentMenu.classList.add('hidden');
         document.querySelectorAll('.ne-menu-submenu.open').forEach(function (el) { el.classList.remove('open'); });
+        document.querySelectorAll('.ne-context-menu, .ne-component-menu').forEach(function(menu) {
+            menu.classList.remove('menu-hover-active');
+        });
     }
 
     function showCompPanel() { if (compPanel) compPanel.style.display = 'flex'; }
     function hideCompPanel() { if (compPanel) compPanel.style.display = 'none'; }
 
     function getComponent(id) { return state.components[id] || null; }
+    
+    // Ajustar posicion del menu para que no se salga de la pantalla
+    function adjustMenuPosition(menu) {
+        if (!menu) return;
+        var rect = menu.getBoundingClientRect();
+        var viewW = window.innerWidth;
+        var viewH = window.innerHeight;
+        
+        // Ajustar horizontalmente
+        if (rect.right > viewW) {
+            menu.style.left = (parseFloat(menu.style.left) - (rect.right - viewW) - 10) + 'px';
+        }
+        // Ajustar verticalmente (subir si se sale por abajo)
+        if (rect.bottom > viewH) {
+            menu.style.top = (parseFloat(menu.style.top) - (rect.bottom - viewH) - 10) + 'px';
+        }
+        // No permitir que se salga por arriba
+        if (rect.top < 0) {
+            menu.style.top = '10px';
+        }
+        // No permitir que se salga por izquierda
+        if (rect.left < 0) {
+            menu.style.left = '10px';
+        }
+    }
 
     function getDefaultProps(className) {
         for (var i = 0; i < DEFAULT_COMPONENT_LIST.length; i++) {
@@ -1318,6 +1346,12 @@
             componentMenu.style.left = x + 'px';
             componentMenu.style.top = y + 'px';
             componentMenu.classList.remove('hidden');
+            
+            // Ajustar posicion si se sale de la pantalla
+            requestAnimationFrame(function() {
+                adjustMenuPosition(componentMenu);
+                componentMenu.classList.add('menu-hover-active');
+            });
         },
 
         handleAction: function (action) {
@@ -1494,6 +1528,23 @@
             sub.addEventListener('mouseenter', function () {
                 document.querySelectorAll('.ne-menu-submenu.open').forEach(function (el) { if (el !== sub) el.classList.remove('open'); });
                 sub.classList.add('open');
+                
+                // Ajustar posicion del submenu si se sale de la pantalla
+                requestAnimationFrame(function() {
+                    var subContent = sub.querySelector('.ne-submenu-content');
+                    if (subContent) {
+                        adjustMenuPosition(subContent);
+                    }
+                });
+            });
+            
+            // Cerrar submenu cuando el mouse sale
+            sub.addEventListener('mouseleave', function() {
+                setTimeout(function() {
+                    if (!sub.matches(':hover') && !sub.querySelector('.ne-submenu-content:hover')) {
+                        sub.classList.remove('open');
+                    }
+                }, 100);
             });
         });
 
@@ -1525,7 +1576,32 @@
                 contextMenu.style.left = e.clientX + 'px';
                 contextMenu.style.top = e.clientY + 'px';
                 contextMenu.classList.remove('hidden');
+                
+                // Ajustar posicion si se sale de la pantalla
+                requestAnimationFrame(function() {
+                    adjustMenuPosition(contextMenu);
+                    // Agregar clase para tracking de hover
+                    contextMenu.classList.add('menu-hover-active');
+                });
             }
+        });
+        
+        // Menu hover behavior - cerrar cuando el mouse sale del menu
+        contextMenu.addEventListener('mouseleave', function() {
+            contextMenu.classList.remove('menu-hover-active');
+            // Pequeño delay para permitir moverse a submenus
+            setTimeout(function() {
+                if (!contextMenu.matches(':hover') && !contextMenu.querySelector(':hover')) {
+                    if (!document.querySelector('.ne-menu-submenu.open:hover')) {
+                        hideMenus();
+                    }
+                }
+            }, 100);
+        });
+        
+        // Mantener abierto si hay submenu abierto
+        contextMenu.addEventListener('mouseenter', function() {
+            contextMenu.classList.add('menu-hover-active');
         });
 
         // Global mousemove con requestAnimationFrame para performance
@@ -1617,6 +1693,21 @@
             UI.buildComponentSubmenu();
             Bridge.init();
             saveHistory();
+            
+            // Hover behavior para componentMenu
+            if (componentMenu) {
+                componentMenu.addEventListener('mouseleave', function() {
+                    componentMenu.classList.remove('menu-hover-active');
+                    setTimeout(function() {
+                        if (!componentMenu.matches(':hover') && !componentMenu.querySelector(':hover')) {
+                            hideMenus();
+                        }
+                    }, 100);
+                });
+                componentMenu.addEventListener('mouseenter', function() {
+                    componentMenu.classList.add('menu-hover-active');
+                });
+            }
         },
 
         open: function () {
