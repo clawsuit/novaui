@@ -101,7 +101,7 @@
     function getComponent(id) { return state.components[id] || null; }
     
     // Ajustar posicion del menu para que no se salga de la pantalla
-    function adjustMenuPosition(menu) {
+    function adjustMenuPosition(menu, flipHorizontal) {
         if (!menu) return;
         var rect = menu.getBoundingClientRect();
         var viewW = window.innerWidth;
@@ -109,7 +109,15 @@
         
         // Ajustar horizontalmente
         if (rect.right > viewW) {
-            menu.style.left = (parseFloat(menu.style.left) - (rect.right - viewW) - 10) + 'px';
+            if (flipHorizontal) {
+                // Para submenus: mover a la izquierda del padre en lugar de la derecha
+                var parentRect = menu.parentElement ? menu.parentElement.getBoundingClientRect() : null;
+                if (parentRect) {
+                    menu.style.left = (parentRect.left - rect.width - 5) + 'px';
+                }
+            } else {
+                menu.style.left = (parseFloat(menu.style.left) - (rect.right - viewW) - 10) + 'px';
+            }
         }
         // Ajustar verticalmente (subir si se sale por abajo)
         if (rect.bottom > viewH) {
@@ -121,7 +129,15 @@
         }
         // No permitir que se salga por izquierda
         if (rect.left < 0) {
-            menu.style.left = '10px';
+            if (flipHorizontal) {
+                // Para submenus: mover a la derecha del padre
+                var parentRect = menu.parentElement ? menu.parentElement.getBoundingClientRect() : null;
+                if (parentRect) {
+                    menu.style.left = (parentRect.right + 5) + 'px';
+                }
+            } else {
+                menu.style.left = '10px';
+            }
         }
     }
 
@@ -401,6 +417,7 @@
             var comp = { id: compId, class: className, props: finalProps, zIndex: zIndex, children: [], parent: parentId || null };
             if (parentId && state.components[parentId]) state.components[parentId].children.push(compId);
             state.components[compId] = comp;
+            console.log('[NovaEditor] addComponent:', className, compId, 'Total componentes:', Object.keys(state.components).length);
             createNovaUIElement(comp);
             UI._createOverlay(comp);
             UI._updateHint();
@@ -759,6 +776,7 @@
             wrapper.appendChild(input);
             wrapper.appendChild(pxLabel);
             fieldEl.appendChild(wrapper);
+            section.appendChild(fieldEl);
         },
 
         _addSelectField: function(section, comp, key, label, options) {
@@ -788,6 +806,7 @@
                 updateNovaUIProperty(comp.id, key, input.value);
                 saveHistory();
             });
+            section.appendChild(fieldEl);
         },
 
         _addBooleanField: function(section, comp, key, label) {
@@ -814,6 +833,7 @@
                 updateNovaUIProperty(comp.id, key, input.checked);
                 saveHistory();
             });
+            section.appendChild(fieldEl);
         },
 
         _addTextareaField: function(section, comp, key, label) {
@@ -836,6 +856,7 @@
                 updateNovaUIProperty(comp.id, key, input.value);
             });
             input.addEventListener('change', function() { saveHistory(); });
+            section.appendChild(fieldEl);
         },
 
         _addColorField: function(section, comp, key, label) {
@@ -879,6 +900,7 @@
             wrapper.appendChild(colorInput);
             wrapper.appendChild(hexInput);
             fieldEl.appendChild(wrapper);
+            section.appendChild(fieldEl);
         },
 
         _addDropdownItemsEditor: function(section, comp) {
@@ -1331,6 +1353,7 @@
                 list.push({ id: c.id, class: c.class, props: c.props, zIndex: c.zIndex, children: c.children, parent: c.parent });
             });
             list.sort(function (a, b) { return (a.zIndex || 0) - (b.zIndex || 0); });
+            console.log('[NovaEditor] getComponentsArray:', list.length, 'componentes');
             return list;
         }
     };
@@ -1530,10 +1553,11 @@
                 sub.classList.add('open');
                 
                 // Ajustar posicion del submenu si se sale de la pantalla
+                // Pasar true para invertir horizontalmente (abrir hacia la izquierda)
                 requestAnimationFrame(function() {
                     var subContent = sub.querySelector('.ne-submenu-content');
                     if (subContent) {
-                        adjustMenuPosition(subContent);
+                        adjustMenuPosition(subContent, true);
                     }
                 });
             });
