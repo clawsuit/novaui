@@ -4,7 +4,7 @@
     El editor (NovaEditor) vive dentro del MISMO browser de NovaUI.
     Un solo browser, un solo onClientRender.
 ]]
-local screenW, screenH;
+local screenW, screenH
 
 addEventHandler("onClientResourceStart", resourceRoot, function()
     outputDebugString("[NovaUI] Loading library...")

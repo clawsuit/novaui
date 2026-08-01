@@ -157,7 +157,7 @@ end
 
 function novaui_setParentEx(childId, parentId)
     if type(childId) ~= "string" then return false end
-    UI_ELEMENTS[childId].props.parent = parentId;
+    UI_ELEMENTS[childId].props.parent = parentId
     return ElementManager.setParent(childId, parentId)
 end
 
