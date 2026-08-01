@@ -387,6 +387,43 @@ class NovaUIWindow extends NovaUIElement {
         return wrapper;
     }
 
+    _onPropertyChange(key, value) {
+        super._onPropertyChange(key, value);
+        if (!this._domElement) return;
+        
+        if (key === 'title') {
+            const titleEl = this._domElement.querySelector('.nu-window-title');
+            if (titleEl) {
+                // Preserve icon if exists
+                const iconEl = titleEl.querySelector('.nu-window-icon');
+                titleEl.textContent = '';
+                if (iconEl) titleEl.appendChild(iconEl);
+                titleEl.appendChild(document.createTextNode(value || 'Window'));
+            }
+        }
+        
+        if (key === 'alpha' || key === 'opacity') {
+            const frame = this._domElement.querySelector('.nu-window');
+            if (frame) {
+                frame.style.opacity = (100 - (value || 0)) / 100;
+            }
+        }
+        
+        if (key === 'animation') {
+            const frame = this._domElement.querySelector('.nu-window');
+            if (frame) {
+                // Remove all animation classes
+                frame.className = frame.className.split(' ')
+                    .filter(c => !c.startsWith('nu-animate-'))
+                    .join(' ');
+                // Add new animation class
+                if (value) {
+                    frame.classList.add(`nu-animate-${value}`);
+                }
+            }
+        }
+    }
+
     getBody() { return this._content; }
 
     _makeDraggable(frame, handle) {

@@ -61,6 +61,15 @@ class NovaUIProgress extends NovaUIElement {
             this._fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
             if (this._valEl) this._valEl.textContent = `${Math.round(pct)}%`;
         }
+        if (key === 'variant' && this._fill) {
+            // variant maps to color in Progress component
+            if (this._fill.className) {
+                this._fill.className = this._fill.className.split(' ')
+                    .filter(c => !c.startsWith('nu-progress-fill-'))
+                    .join(' ');
+            }
+            this._fill.classList.add(`nu-progress-fill-${value}`);
+        }
     }
 
     _injectStyles() {

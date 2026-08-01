@@ -65,6 +65,14 @@ class NovaUIPanel extends NovaUIElement {
             case 'gap': this._domElement.style.gap = value; break;
             case 'direction': this._domElement.style.flexDirection = value; break;
             case 'display': this._domElement.style.display = value; break;
+            case 'alpha':
+            case 'opacity':
+                this._domElement.style.opacity = (100 - (value || 0)) / 100;
+                break;
+            case 'animation':
+                if (oldValue) this._domElement.classList.remove(`nu-animate-${oldValue}`);
+                if (value && value !== 'none') this._domElement.classList.add(`nu-animate-${value}`);
+                break;
         }
     }
 }

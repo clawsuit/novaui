@@ -58,9 +58,16 @@ class NovaUILabel extends NovaUIElement {
             if (oldValue) this._domElement.classList.remove(`nu-text-${oldValue}`);
             this._domElement.classList.add(`nu-text-${value}`);
         }
+        if (key === 'weight') {
+            if (oldValue) this._domElement.classList.remove(`nu-weight-${oldValue}`);
+            this._domElement.classList.add(`nu-weight-${value}`);
+        }
         if (key === 'color') {
             if (oldValue && oldValue !== 'text') this._domElement.classList.remove(`nu-text-${oldValue}`);
             if (value !== 'text') this._domElement.classList.add(`nu-text-${value}`);
+        }
+        if (key === 'align') {
+            this._domElement.style.textAlign = value;
         }
     }
 

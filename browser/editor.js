@@ -472,47 +472,154 @@
         _addPropsSection: function (comp) {
             var section = document.createElement('div');
             section.className = 'ne-props-category';
-            section.innerHTML = '<div class="ne-props-category-title">Propiedades</div>';
+            var categoryTitle = document.createElement('div');
+            categoryTitle.className = 'ne-props-category-title';
+            categoryTitle.textContent = 'Propiedades';
+            section.appendChild(categoryTitle);
+            
             var propsToShow = [];
-            if (comp.class === 'Button') propsToShow = [{ key: 'text', label: 'Texto' }, { key: 'variant', label: 'Variante', options: ['default', 'secondary', 'ghost', 'danger', 'success', 'warning', 'outline'] }, { key: 'size', label: 'Tamano', options: ['sm', 'md', 'lg'] }, { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }];
-            else if (comp.class === 'Label') propsToShow = [{ key: 'text', label: 'Texto' }, { key: 'size', label: 'Tamano', options: ['xs', 'sm', 'base', 'md', 'lg', 'xl'] }];
-            else if (comp.class === 'Input') propsToShow = [{ key: 'placeholder', label: 'Placeholder' }, { key: 'value', label: 'Valor' }, { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }];
-            else if (comp.class === 'Window') propsToShow = [{ key: 'title', label: 'Titulo' }, { key: 'resizable', label: 'Redimensionable', type: 'boolean' }, { key: 'draggable', label: 'Arrastrable', type: 'boolean' }, { key: 'closable', label: 'Cerrable', type: 'boolean' }];
-            else if (comp.class === 'Card') propsToShow = [{ key: 'title', label: 'Titulo' }, { key: 'content', label: 'Contenido', type: 'textarea' }];
-            else if (comp.class === 'Checkbox') propsToShow = [{ key: 'label', label: 'Texto' }, { key: 'checked', label: 'Activado', type: 'boolean' }];
-            else if (comp.class === 'Switch') propsToShow = [{ key: 'label', label: 'Texto' }, { key: 'checked', label: 'Activado', type: 'boolean' }];
-            else if (comp.class === 'Slider') propsToShow = [{ key: 'value', label: 'Valor' }, { key: 'min', label: 'Minimo' }, { key: 'max', label: 'Maximo' }];
-            else if (comp.class === 'Progress') propsToShow = [{ key: 'value', label: 'Valor' }, { key: 'max', label: 'Maximo' }];
-            else if (comp.class === 'Dropdown') propsToShow = [{ key: 'label', label: 'Etiqueta' }, { key: 'placeholder', label: 'Placeholder' }];
-
+            var animationOptions = ['none', 'fadeIn', 'slideInUp', 'slideInDown', 'scaleIn', 'zoomIn', 'bounceIn'];
+            
+            if (comp.class === 'Button') propsToShow = [
+                { key: 'text', label: 'Texto' },
+                { key: 'variant', label: 'Variante', options: ['default', 'secondary', 'ghost', 'danger', 'success', 'warning', 'outline'] },
+                { key: 'size', label: 'Tamano', options: ['sm', 'md', 'lg'] },
+                { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }
+            ];
+            else if (comp.class === 'Label') propsToShow = [
+                { key: 'text', label: 'Texto' },
+                { key: 'size', label: 'Tamano', options: ['xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'] },
+                { key: 'color', label: 'Color', options: ['text', 'primary', 'secondary', 'success', 'warning', 'danger', 'info'] },
+                { key: 'weight', label: 'Peso', options: ['thin', 'light', 'normal', 'medium', 'semibold', 'bold', 'black'] }
+            ];
+            else if (comp.class === 'Input') propsToShow = [
+                { key: 'placeholder', label: 'Placeholder' },
+                { key: 'value', label: 'Valor' },
+                { key: 'disabled', label: 'Deshabilitado', type: 'boolean' }
+            ];
+            else if (comp.class === 'Window') propsToShow = [
+                { key: 'title', label: 'Titulo' },
+                { key: 'resizable', label: 'Redimensionable', type: 'boolean' },
+                { key: 'draggable', label: 'Arrastrable', type: 'boolean' },
+                { key: 'closable', label: 'Cerrable', type: 'boolean' },
+                { key: 'minimizable', label: 'Minimizable', type: 'boolean' },
+                { key: 'maximizable', label: 'Maximizable', type: 'boolean' },
+                { key: 'animation', label: 'Animacion', options: animationOptions },
+                { key: 'alpha', label: 'Alpha (%)', type: 'range', min: 0, max: 100, step: 5 }
+            ];
+            else if (comp.class === 'Card') propsToShow = [
+                { key: 'title', label: 'Titulo' },
+                { key: 'content', label: 'Contenido', type: 'textarea' }
+            ];
+            else if (comp.class === 'Checkbox') propsToShow = [
+                { key: 'label', label: 'Texto' },
+                { key: 'checked', label: 'Activado', type: 'boolean' }
+            ];
+            else if (comp.class === 'Switch') propsToShow = [
+                { key: 'label', label: 'Texto' },
+                { key: 'checked', label: 'Activado', type: 'boolean' }
+            ];
+            else if (comp.class === 'Slider') propsToShow = [
+                { key: 'value', label: 'Valor' },
+                { key: 'min', label: 'Minimo' },
+                { key: 'max', label: 'Maximo' }
+            ];
+            else if (comp.class === 'Progress') propsToShow = [
+                { key: 'value', label: 'Valor' },
+                { key: 'max', label: 'Maximo' },
+                { key: 'variant', label: 'Color', options: ['primary', 'secondary', 'success', 'warning', 'danger'] }
+            ];
+            else if (comp.class === 'Dropdown') propsToShow = [
+                { key: 'label', label: 'Etiqueta' },
+                { key: 'placeholder', label: 'Placeholder' }
+            ];
+            else if (comp.class === 'Panel') propsToShow = [
+                { key: 'alpha', label: 'Alpha (%)', type: 'range', min: 0, max: 100, step: 5 },
+                { key: 'animation', label: 'Animacion', options: animationOptions }
+            ];
+            else if (comp.class === 'Separator') propsToShow = [
+                { key: 'variant', label: 'Estilo', options: ['default', 'dashed', 'dotted'] }
+            ];
+            
+            var self = this;
             propsToShow.forEach(function (p) {
                 var val = comp.props[p.key];
                 var fieldEl = document.createElement('div');
                 fieldEl.className = 'ne-props-field';
-                var inputHtml = '';
-                if (p.type === 'boolean') inputHtml = '<input type="checkbox" ' + (val ? 'checked' : '') + ' data-key="' + p.key + '" />';
-                else if (p.options) {
-                    inputHtml = '<select data-key="' + p.key + '">' + p.options.map(function (o) { return '<option value="' + o + '" ' + (val === o ? 'selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
-                } else if (p.type === 'textarea') inputHtml = '<textarea data-key="' + p.key + '">' + escapeHtml(String(val || '')) + '</textarea>';
-                else inputHtml = '<input type="text" value="' + escapeHtml(String(val || '')) + '" data-key="' + p.key + '" />';
-                fieldEl.innerHTML = '<label>' + p.label + '</label>' + inputHtml;
-                var input = fieldEl.querySelector('input, select, textarea');
-                if (input) {
-                    // 'input' para texto = instantáneo
-                    // 'change' para select/checkbox = instantáneo
-                    var eventName = (input.type === 'checkbox' || input.tagName === 'SELECT') ? 'change' : 'input';
-                    input.addEventListener(eventName, function () {
-                        var v = input.type === 'checkbox' ? input.checked : input.value;
-                        if (input.type === 'number') v = Number(v);
-                        comp.props[p.key] = v;
-                        // Aplicar al componente real instantáneamente
-                        updateNovaUIProperty(comp.id, p.key, v);
+                
+                var labelEl = document.createElement('label');
+                labelEl.textContent = p.label;
+                fieldEl.appendChild(labelEl);
+                
+                var input;
+                
+                if (p.type === 'boolean') {
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.checked = !!val;
+                } else if (p.type === 'range') {
+                    var rangeWrapper = document.createElement('div');
+                    rangeWrapper.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+                    
+                    input = document.createElement('input');
+                    input.type = 'range';
+                    input.min = p.min || 0;
+                    input.max = p.max || 100;
+                    input.step = p.step || 1;
+                    input.value = val !== undefined ? val : 50;
+                    
+                    var valueDisplay = document.createElement('span');
+                    valueDisplay.style.cssText = 'font-size: 11px; color: #6a6a8a; min-width: 32px;';
+                    valueDisplay.textContent = input.value + '%';
+                    
+                    input.addEventListener('input', function() {
+                        valueDisplay.textContent = input.value + '%';
                     });
-                    // Guardar historial al perder el foco
-                    input.addEventListener('change', function () {
+                    
+                    rangeWrapper.appendChild(input);
+                    rangeWrapper.appendChild(valueDisplay);
+                    fieldEl.appendChild(rangeWrapper);
+                } else if (p.options) {
+                    input = document.createElement('select');
+                    p.options.forEach(function(opt) {
+                        var optEl = document.createElement('option');
+                        optEl.value = opt;
+                        optEl.textContent = opt;
+                        if (val === opt) optEl.selected = true;
+                        input.appendChild(optEl);
+                    });
+                } else if (p.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.value = val || '';
+                    input.rows = 3;
+                } else {
+                    input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = val !== undefined ? val : '';
+                }
+                
+                input.dataset.key = p.key;
+                
+                if (p.type !== 'range') {
+                    fieldEl.appendChild(input);
+                }
+                
+                if (input) {
+                    var eventName = (input.type === 'checkbox' || input.tagName === 'SELECT') ? 'change' : 'input';
+                    input.addEventListener(eventName, (function(key, inputEl) {
+                        return function() {
+                            var v = inputEl.type === 'checkbox' ? inputEl.checked : inputEl.value;
+                            if (inputEl.type === 'number' || inputEl.type === 'range') v = Number(v);
+                            comp.props[key] = v;
+                            updateNovaUIProperty(comp.id, key, v);
+                        };
+                    })(p.key, input));
+                    
+                    input.addEventListener('change', function() {
                         saveHistory();
                     });
                 }
+                
                 section.appendChild(fieldEl);
             });
             propsBody.appendChild(section);
