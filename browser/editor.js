@@ -1,4 +1,4 @@
-- no se si por el/**
+/**
  * NovaEditor - Integrado en el CEF de NovaUI
  * Crea componentes directamente en JS (sin ir a Lua).
  * Lua solo se usa para guardar/cargar diseños y generar código.
