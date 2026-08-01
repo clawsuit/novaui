@@ -245,6 +245,37 @@
     accent-color: #6366f1;
 }
 
+/* Range sliders */
+.ne-props-field input[type="range"] {
+    width: 100%;
+    height: 4px;
+    background: #2a2a4a;
+    border-radius: 2px;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+.ne-props-field input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #6366f1;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.ne-props-field input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+.ne-props-field input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: #6366f1;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+}
+
 /* Modals */
 .ne-modal-overlay {
     position: fixed;
